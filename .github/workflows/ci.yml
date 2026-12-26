@@ -31,6 +31,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install --only-binary=:all: "gs-quant==2.5.1"
+      - run: |
+          pip install --only-binary=:all: "gs-quant==2.5.1"
       - run: pip install -e ".[dev,gs]"
       - run: pytest -v
