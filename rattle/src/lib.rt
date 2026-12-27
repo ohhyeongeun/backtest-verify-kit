@@ -1,0 +1,64 @@
+// Uncompiled experimental stub following anthropics/rattle contract syntax.
+// See rattle/README.md for toolchain disclaimer.
+
+#[total]
+#[never_panics]
+pub fn ohlc_valid(open: u64, high: u64, low: u64, close: u64) -> bool
+    ensures result => open > 0 && high > 0 && low > 0 && close > 0,
+    ensures result => low <= high && low <= open && open <= high && low <= close && close <= high,
+{
+    open > 0 && high > 0 && low > 0 && close > 0
+        && low <= high
+        && low <= open && open <= high
+        && low <= close && close <= high
+}
+
+// Status codes: 0 = OK, 1 = DUPLICATE_DATE, 2 = REVERSED_DATE, 3 = GAP_EXCEEDED
+#[total]
+#[never_panics]
+pub fn date_step_status(prev_day: u64, curr_day: u64, max_gap_days: u64) -> u8
+    requires max_gap_days >= 1,
+    ensures result <= 3,
+    ensures curr_day == prev_day => result == 1,
+    ensures curr_day < prev_day => result == 2,
+    ensures curr_day > prev_day && (curr_day - prev_day) > max_gap_days => result == 3,
+    ensures curr_day > prev_day && (curr_day - prev_day) <= max_gap_days => result == 0,
+{
+    if curr_day == prev_day {
+        1
+    } else if curr_day < prev_day {
+        2
+    } else if curr_day - prev_day > max_gap_days {
+        3
+    } else {
+        0
+    }
+}
+
+// Checks whether |curr - prev| / prev > max_jump_bps / 10_000 using exact integer arithmetic.
+#[total]
+#[never_panics]
+pub fn jump_exceeds_bps(prev_px: u64, curr_px: u64, max_jump_bps: u64) -> bool
+    requires prev_px > 0,
+    requires prev_px <= 1_000_000_000_000,
+    requires curr_px <= 1_000_000_000_000,
+    requires max_jump_bps <= 100_000,
+    ensures curr_px == prev_px => !result,
+{
+    let diff = if curr_px >= prev_px { curr_px - prev_px } else { prev_px - curr_px };
+    diff * 10_000 > prev_px * max_jump_bps
+}
+
+// Prefix causality invariant for lookahead detection (scaled integer signals).
+#[total]
+#[never_panics]
+pub fn prefix_causal_match(full_sig: i64, truncated_sig: i64, abs_tol: u64) -> bool
+    ensures full_sig == truncated_sig => result,
+{
+    let diff = if full_sig >= truncated_sig {
+        (full_sig - truncated_sig) as u64
+    } else {
+        (truncated_sig - full_sig) as u64
+    };
+    diff <= abs_tol
+}
