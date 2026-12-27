@@ -35,3 +35,12 @@ jobs:
           pip install --only-binary=:all: "gs-quant==2.5.1"
       - run: pip install -e ".[dev,gs]"
       - run: pytest -v
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: cargo test --manifest-path rust/Cargo.toml
+      - run: cargo build --release --manifest-path rust/Cargo.toml
