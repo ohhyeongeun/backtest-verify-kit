@@ -1,0 +1,9 @@
+-- Uncompiled experimental AnTT specification stub for backtest-verify-kit.
+
+module BacktestVerify.Specs
+
+prop ohlc_bounds (o h l c : Nat) : Prop :=
+  l <= o /\ o <= h /\ l <= c /\ c <= h
+
+prop strict_date_order (prev curr : Nat) : Prop :=
+  prev < curr
